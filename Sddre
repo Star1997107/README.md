@@ -1,0 +1,115 @@
+# Шаг 1. Подключение библиотеки
+import json
+
+# Шаг 2. Функция загрузки данных (уже есть)
+def load_heroes():
+    try:
+        with open("heroes.json", "r") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        print("Файл не найден. Убедитесь, что файл heroes.json существует.")
+        return []
+
+# Шаг 3. Функция сохранения данных
+def save_heroes(heroes):
+    try:
+        with open("heroes.json", "w", encoding='utf-8') as file:
+            json.dump(heroes, file, ensure_ascii=False, indent=4)
+    except Exception as e:
+        print(f"Ошибка при сохранении: {e}")
+
+# Шаг 4. Функция вывода героев
+def show_heroes(heroes):
+    print("--- Герои ---")
+    if not heroes:
+        print("Нет героев в списке.")
+    else:
+        for hero in heroes:
+            print(f"{hero['name']}, уровень: {hero['level']}, сила: {hero['power']}")
+
+# Шаг 5. Функция добавления героя
+def add_hero():
+    name = input("Введите имя героя: ")
+    while True:
+        try:
+            level = int(input("Введите уровень героя (целое число): "))
+            break
+        except ValueError:
+            print("Ошибка! Введите целое число.")
+            
+    while True:
+        try:
+            power = float(input("Введите силу героя (дробное число): "))
+            break
+        except ValueError:
+            print("Ошибка! Введите число.")
+            
+    new_hero = {
+        "name": name,
+        "level": level,
+        "power": power
+    }
+    
+    heroes = load_heroes()
+    heroes.append(new_hero)
+    save_heroes(heroes)
+    print("Герой добавлен!")
+
+# Шаг 6. Функция удаления героя (уже есть)
+def remove_hero():
+    name_to_remove = input("Какого героя удалить? ")
+    heroes = load_heroes()
+    updated_heroes = [h for h in heroes if h["name"] != name_to_remove]
+    
+    if len(updated_heroes) < len(heroes):
+        save_heroes(updated_heroes)
+        print("Герой удален!")
+    else:
+        print("Ошибка: такого героя нет.")
+
+# Шаг 7. Главное меню программы (с добавлением пункта битвы)
+def main_menu():
+    while True:
+        print("\n=== База героев фэнтези ===")
+        print("1 — Посмотреть всех героев")
+        print("2 — Добавить героя")
+        print("3 — Удалить героя")
+        print("4 — Битва с драконом")
+        print("5 — Выход")
+
+        choice = input("Выберите действие: ")
+        heroes = load_heroes()
+
+        if choice == "1":
+            show_heroes(heroes)
+        elif choice == "2":
+            add_hero()
+        elif choice == "3":
+            remove_hero()
+        elif choice == "4":
+            battle_with_dragon(heroes)
+        elif choice == "5":
+            print("До встречи! Все изменения сохранены.")
+            break
+        else:
+            print("Неверный выбор. Попробуйте снова.")
+
+# Шаг 8. Функция битвы с драконом
+def battle_with_dragon(heroes):
+    name = input("Какой герой будет сражаться с драконом? ")
+    found = False
+    
+    for hero in heroes:
+        if hero["name"].lower() == name.lower():
+            found = True
+            if hero["power"] > 70:
+                print(f"{hero['name']} победил дракона!")
+            else:
+                print(f"{hero['name']} проиграл. Дракон слишком силён.")
+    
+    if not found:
+        print("Такого героя нет.")
+
+# Запуск программы
+if __name__ == "__main__":
+    main_menu()
