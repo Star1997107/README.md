@@ -8,7 +8,6 @@ def load_heroes():
     except FileNotFoundError:
         print("Файл не найден. Убедитесь, что файл heroes.json существует.")
         return []
-
 # Шаг 3. Функция сохранения данных
 def save_heroes(heroes):
     try:
